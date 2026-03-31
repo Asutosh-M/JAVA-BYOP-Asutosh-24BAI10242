@@ -1,0 +1,180 @@
+import java.time.LocalDate;
+import java.util.*;
+
+// ===== Main Class =====
+public class MainMenu {
+
+    private static final Scanner scanner = new Scanner(System.in);
+    private static final StudentService studentService = new StudentService();
+
+    public static void main(String[] args) {
+        while (true) {
+            System.out.println("\n===== Campus Course Records Manager =====");
+            System.out.println("1. Add Student");
+            System.out.println("2. List Students");
+            System.out.println("3. Deactivate Student");
+            System.out.println("4. Exit");
+            System.out.print("Choose option: ");
+
+            int choice = scanner.nextInt();
+            scanner.nextLine();
+
+            switch (choice) {
+                case 1 -> addStudent();
+                case 2 -> studentService.listStudents();
+                case 3 -> deactivateStudent();
+                case 4 -> {
+                    System.out.println("Exiting...");
+                    return;
+                }
+                default -> System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    private static void addStudent() {
+        System.out.print("Enter ID: ");
+        String id = scanner.nextLine();
+
+        System.out.print("Enter Name: ");
+        String name = scanner.nextLine();
+
+        System.out.print("Enter Registration No: ");
+        String regNo = scanner.nextLine();
+
+        System.out.print("Enter Email: ");
+        String email = scanner.nextLine();
+
+        Student student = new Student();
+        student.setId(id);
+        student.setFullName(name);
+        student.setRegNo(regNo);
+        student.setEmail(email);
+        student.setActive(true);
+        student.setEnrollmentDate(LocalDate.now());
+
+        studentService.addStudent(student);
+    }
+
+    private static void deactivateStudent() {
+        System.out.print("Enter Student ID to deactivate: ");
+        String id = scanner.nextLine();
+        studentService.deactivateStudent(id);
+    }
+}
+
+// ===== Domain Classes =====
+abstract class Person {
+    protected String id;
+    protected String fullName;
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+}
+
+class Student extends Person {
+    private String regNo;
+    private String email;
+    private boolean active;
+    private List<Course> enrolledCourses;
+    private LocalDate enrollmentDate;
+
+    public String getRegNo() { return regNo; }
+    public void setRegNo(String regNo) { this.regNo = regNo; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+
+    public List<Course> getEnrolledCourses() { return enrolledCourses; }
+    public void setEnrolledCourses(List<Course> enrolledCourses) {
+        this.enrolledCourses = enrolledCourses;
+    }
+
+    public LocalDate getEnrollmentDate() { return enrollmentDate; }
+    public void setEnrollmentDate(LocalDate enrollmentDate) {
+        this.enrollmentDate = enrollmentDate;
+    }
+
+    @Override
+    public String toString() {
+        return "Student{" +
+                "id='" + id + '\'' +
+                ", name='" + fullName + '\'' +
+                ", regNo='" + regNo + '\'' +
+                ", email='" + email + '\'' +
+                ", active=" + active +
+                ", enrollmentDate=" + enrollmentDate +
+                '}';
+    }
+}
+
+class Course {
+    private String code;
+    private String title;
+    private int credits;
+    private String instructor;
+    private String department;
+
+    public String getCode() { return code; }
+    public void setCode(String code) { this.code = code; }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public int getCredits() { return credits; }
+    public void setCredits(int credits) { this.credits = credits; }
+
+    public String getInstructor() { return instructor; }
+    public void setInstructor(String instructor) { this.instructor = instructor; }
+
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+}
+
+// ===== Service Layer =====
+class StudentService {
+    private final List<Student> students = new ArrayList<>();
+
+    public void addStudent(Student student) {
+        if (!Validator.isValidEmail(student.getEmail())) {
+            System.out.println("Invalid email!");
+            return;
+        }
+        students.add(student);
+        System.out.println("Student added successfully!");
+    }
+
+    public void listStudents() {
+        if (students.isEmpty()) {
+            System.out.println("No students found.");
+            return;
+        }
+        for (Student s : students) {
+            System.out.println(s);
+        }
+    }
+
+    public void deactivateStudent(String id) {
+        for (Student s : students) {
+            if (s.getId().equals(id)) {
+                s.setActive(false);
+                System.out.println("Student deactivated.");
+                return;
+            }
+        }
+        System.out.println("Student not found.");
+    }
+}
+
+// ===== Utility =====
+class Validator {
+    public static boolean isValidEmail(String email) {
+        return email != null && email.matches("^[A-Za-z0-9+_.-]+@(.+)$");
+    }
+}
